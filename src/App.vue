@@ -17,11 +17,18 @@
         :class="{ 'open': isMobile && leftSidebarOpen }"
         :is-collapsed="isLeftCollapsed"
         @toggle-collapse="isLeftCollapsed = !isLeftCollapsed"
-        @new-paper="showUploadModal = true"
+        @new-paper="openUploadModal('all')"
+        @load-sample="openUploadModal('sample')"
+        @upload-file="openUploadModal('file')"
+        @paste-text="openUploadModal('paste')"
       />
 
       <div class="main-area flex-1 flex flex-col overflow-hidden">
-        <PaperContent :show-upload-modal="showUploadModal" @close-upload-modal="showUploadModal = false" />
+        <PaperContent 
+          :show-upload-modal="showUploadModal" 
+          :upload-mode="uploadMode"
+          @close-upload-modal="closeUploadModal"
+        />
       </div>
 
       <div 
@@ -53,6 +60,16 @@ const isRightCollapsed = ref(false)
 const leftSidebarOpen = ref(false)
 const rightSidebarOpen = ref(false)
 const showUploadModal = ref(false)
+const uploadMode = ref('sample')
+
+function openUploadModal(mode = 'sample') {
+  uploadMode.value = mode
+  showUploadModal.value = true
+}
+
+function closeUploadModal() {
+  showUploadModal.value = false
+}
 
 function checkMobile() {
   isMobile.value = window.innerWidth < 1024

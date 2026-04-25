@@ -105,14 +105,31 @@
         </template>
       </div>
 
-      <div class="sidebar-footer p-3 border-t">
+      <div class="sidebar-footer p-3 border-t space-y-2">
         <button 
           class="btn btn-primary w-full"
-          @click="$emit('new-paper')"
+          @click="$emit('load-sample')"
         >
-          <component :is="icons.Plus" class="w-4 h-4" />
-          新建论文
+          <component :is="icons.Sparkles" class="w-4 h-4 mr-2" />
+          加载测试论文
         </button>
+        
+        <div class="grid grid-cols-2 gap-2">
+          <button 
+            class="btn btn-secondary w-full text-sm"
+            @click="$emit('upload-file')"
+          >
+            <component :is="icons.FileUp" class="w-4 h-4 mr-1" />
+            上传文件
+          </button>
+          <button 
+            class="btn btn-secondary w-full text-sm"
+            @click="$emit('paste-text')"
+          >
+            <component :is="icons.Edit3" class="w-4 h-4 mr-1" />
+            粘贴文本
+          </button>
+        </div>
       </div>
     </template>
 
@@ -120,10 +137,24 @@
       <div class="flex-1 flex flex-col items-center gap-2 p-2">
         <button 
           class="btn-icon w-10 h-10 rounded-lg"
-          @click="$emit('new-paper')"
-          title="新建论文"
+          @click="$emit('load-sample')"
+          title="加载测试论文"
         >
-          <component :is="icons.Plus" class="w-5 h-5" />
+          <component :is="icons.Sparkles" class="w-5 h-5" />
+        </button>
+        <button 
+          class="btn-icon w-10 h-10 rounded-lg"
+          @click="$emit('upload-file')"
+          title="上传文件"
+        >
+          <component :is="icons.FileUp" class="w-5 h-5" />
+        </button>
+        <button 
+          class="btn-icon w-10 h-10 rounded-lg"
+          @click="$emit('paste-text')"
+          title="粘贴文本"
+        >
+          <component :is="icons.Edit3" class="w-5 h-5" />
         </button>
       </div>
     </template>
@@ -135,10 +166,10 @@ import { ref, computed } from 'vue'
 import { usePaperStore } from '../stores/paper'
 import {
   FileText, ChevronLeft, ChevronRight, Search, Inbox,
-  Heart, HeartOff, Clock, Plus
+  Heart, HeartOff, Clock, Plus, FileUp, Edit3, Sparkles
 } from 'lucide-vue-next'
 
-const emit = defineEmits(['toggle-collapse', 'new-paper'])
+const emit = defineEmits(['toggle-collapse', 'new-paper', 'upload-file', 'paste-text', 'load-sample'])
 
 const props = defineProps({
   isCollapsed: {
@@ -149,7 +180,7 @@ const props = defineProps({
 
 const icons = {
   FileText, ChevronLeft, ChevronRight, Search, Inbox,
-  Heart, HeartOff, Clock, Plus
+  Heart, HeartOff, Clock, Plus, FileUp, Edit3, Sparkles
 }
 
 const paperStore = usePaperStore()

@@ -18,7 +18,7 @@
         :is-collapsed="isLeftCollapsed"
         @toggle-collapse="isLeftCollapsed = !isLeftCollapsed"
         @new-paper="openUploadModal('all')"
-        @load-sample="openUploadModal('sample')"
+        @load-sample="createSamplePaper"
         @upload-file="openUploadModal('file')"
         @paste-text="openUploadModal('paste')"
       />
@@ -49,10 +49,15 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
+import { usePaperStore } from './stores/paper'
+import { PaperParser } from './utils/paperParser'
+import { samplePapers } from './data/samplePapers'
 import AppHeader from './components/AppHeader.vue'
 import SidebarLeft from './components/SidebarLeft.vue'
 import SidebarRight from './components/SidebarRight.vue'
 import PaperContent from './components/PaperContent.vue'
+
+const paperStore = usePaperStore()
 
 const isMobile = ref(false)
 const isLeftCollapsed = ref(false)
@@ -69,6 +74,23 @@ function openUploadModal(mode = 'sample') {
 
 function closeUploadModal() {
   showUploadModal.value = false
+}
+
+function createSamplePaper() {
+  const sample = samplePapers[0]
+  
+  const paper = paperStore.createPaper(sample.content, sample.title)
+  
+  const sections = PaperParser.parse(sample.content)
+  paperStore.updatePaperSections(paper.id, sections)
+  
+  const keywords = PaperParser.extractKeywords(sample.content, 20)
+  paperStore.updateKeywords(paper.id, keywords)
+  
+  const graph = PaperParser.generateKeywordGraph(keywords)
+  paperStore.updateKeywordGraph(paper.id, graph)
+  
+  return paper
 }
 
 function checkMobile() {

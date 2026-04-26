@@ -314,6 +314,9 @@ async function loadSamplePaper() {
 async function createNewPaper() {
   if (!newPaperContent.value.trim()) return
 
+  console.log('createNewPaper: 开始创建论文, 标题:', newPaperTitle.value)
+  console.log('createNewPaper: 内容长度:', newPaperContent.value.length)
+
   isOpen.value = false
   selectedFile.value = null
 
@@ -322,18 +325,44 @@ async function createNewPaper() {
     newPaperTitle.value.trim() || '未命名论文'
   )
 
+  console.log('createNewPaper: 创建论文成功, ID:', paper.id)
+
   const sections = PaperParser.parse(newPaperContent.value)
+  console.log('createNewPaper: 解析章节完成', Object.keys(sections))
   paperStore.updatePaperSections(paper.id, sections)
 
   const keywords = PaperParser.extractKeywords(newPaperContent.value, 20)
+  console.log('createNewPaper: 提取关键词完成, 数量:', keywords.length)
   paperStore.updateKeywords(paper.id, keywords)
 
   const graph = PaperParser.generateKeywordGraph(keywords)
   paperStore.updateKeywordGraph(paper.id, graph)
 
+  const generatedCards = generateKnowledgeCardsFromSections(sections)
+  console.log('createNewPaper: 生成知识卡片, 数量:', generatedCards.length)
+  
+  for (const card of generatedCards) {
+    paperStore.addKnowledgeCard(paper.id, card)
+  }
+
   resetForm()
 
   await nextTick()
   emit('paper-created', paper)
+}
+
+function generateKnowledgeCardsFromSections(sections) {
+  const cards = []
+  const sectionKeys = ['abstract', 'researchQuestions', 'methods', 'experiments', 'conclusions', 'limitations']
+  
+  for (const key of sectionKeys) {
+    const content = sections[key]
+    if (content && content.trim()) {
+      const card = PaperParser.generateKnowledgeCard(key, content)
+      cards.push(card)
+    }
+  }
+  
+  return cards
 }
 </script>

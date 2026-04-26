@@ -53,7 +53,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { usePaperStore } from './stores/paper'
 import { PaperParser } from './utils/paperParser'
 import { samplePapers } from './data/samplePapers'
@@ -76,7 +76,14 @@ const uploadMode = ref('sample')
 function openUploadModal(mode = 'sample') {
   console.log('openUploadModal called with mode:', mode)
   uploadMode.value = mode
-  showUploadModal.value = true
+  if (showUploadModal.value) {
+    showUploadModal.value = false
+    nextTick(() => {
+      showUploadModal.value = true
+    })
+  } else {
+    showUploadModal.value = true
+  }
 }
 
 function closeUploadModal() {
@@ -100,6 +107,15 @@ function createSamplePaper() {
   
   const graph = PaperParser.generateKeywordGraph(keywords)
   paperStore.updateKeywordGraph(paper.id, graph)
+
+  const sectionKeys = ['abstract', 'researchQuestions', 'methods', 'experiments', 'conclusions', 'limitations']
+  for (const key of sectionKeys) {
+    const content = sections[key]
+    if (content && content.trim()) {
+      const card = PaperParser.generateKnowledgeCard(key, content)
+      paperStore.addKnowledgeCard(paper.id, card)
+    }
+  }
   
   return paper
 }

@@ -25,9 +25,7 @@
 
       <div class="main-area flex-1 flex flex-col overflow-hidden">
         <PaperContent 
-          :show-upload-modal="showUploadModal" 
-          :upload-mode="uploadMode"
-          @close-upload-modal="closeUploadModal"
+          @open-upload-modal="openUploadModal('all')"
         />
       </div>
 
@@ -44,6 +42,13 @@
         @toggle-collapse="isRightCollapsed = !isRightCollapsed"
       />
     </div>
+
+    <UploadModal 
+      :show="showUploadModal"
+      :initial-mode="uploadMode"
+      @close="closeUploadModal"
+      @paper-created="onPaperCreated"
+    />
   </div>
 </template>
 
@@ -56,6 +61,7 @@ import AppHeader from './components/AppHeader.vue'
 import SidebarLeft from './components/SidebarLeft.vue'
 import SidebarRight from './components/SidebarRight.vue'
 import PaperContent from './components/PaperContent.vue'
+import UploadModal from './components/upload/UploadModal.vue'
 
 const paperStore = usePaperStore()
 
@@ -68,12 +74,17 @@ const showUploadModal = ref(false)
 const uploadMode = ref('sample')
 
 function openUploadModal(mode = 'sample') {
+  console.log('openUploadModal called with mode:', mode)
   uploadMode.value = mode
   showUploadModal.value = true
 }
 
 function closeUploadModal() {
   showUploadModal.value = false
+}
+
+function onPaperCreated(paper) {
+  console.log('Paper created:', paper)
 }
 
 function createSamplePaper() {

@@ -214,18 +214,19 @@ const icons = {
   Upload, X, Sparkles, FileUp, Edit3, FileText
 }
 
-watch(() => props.show, (val) => {
-  if (val) {
+watch([() => props.show, () => props.initialMode], ([newShow, newMode]) => {
+  console.log('UploadModal watch triggered, show:', newShow, 'mode:', newMode)
+  if (newShow) {
     isOpen.value = true
-    if (props.initialMode === 'file') {
+    if (newMode === 'file') {
       activeTab.value = 'file'
-    } else if (props.initialMode === 'paste') {
+    } else if (newMode === 'paste') {
       activeTab.value = 'paste'
     } else {
       activeTab.value = 'sample'
     }
   }
-})
+}, { immediate: true })
 
 watch(isOpen, (val) => {
   if (!val) {
